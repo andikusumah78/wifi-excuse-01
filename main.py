@@ -10,9 +10,14 @@ ENTRY = (
 
 
 def validate(entry: str) -> None:
+    """Guard the contest rules: one line, <=200 chars, no links."""
     assert 1 <= len(entry) <= 200
-    assert "\n" not in entry
-    assert entry.strip()
+    assert "\n" not in entry and "\r" not in entry
+    assert entry == entry.strip() and entry
+    lowered = entry.lower()
+    for marker in ("http://", "https://", "www.", ".com", ".fun"):
+        assert marker not in lowered, f"link-like text not allowed: {marker}"
+    assert all(ch.isprintable() for ch in entry)
 
 
 def main() -> None:
